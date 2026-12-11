@@ -450,9 +450,11 @@ class ApplicationLauncher(easyButton):
                 break
 
         if not exists:
-            # FIXME: What to do in this case?
-            self.destroy()
+            self.onDesktopEntryFileRemoved()
         return False
+
+    def onDesktopEntryFileRemoved(self):
+        self.destroy()
 
 class MenuApplicationLauncher(ApplicationLauncher):
 
@@ -463,6 +465,16 @@ class MenuApplicationLauncher(ApplicationLauncher):
         self.highlight = highlight
 
         ApplicationLauncher.__init__(self, desktopFile, iconSize)
+
+    def onDesktopEntryFileRemoved(self):
+        # Don't destroy the button here, the applications plugin removes it
+        # once the menu tree drops the entry. Some package managers (pacman,
+        # for example) delete the old files of a package and write the new
+        # ones a moment later during an upgrade. Destroying the button in
+        # between left an entry in the application list that was never
+        # recreated, so the application was missing until the plugins were
+        # reloaded.
+        pass
 
     def filterCategory(self, category):
         if self.appCategory == category or category == "":
